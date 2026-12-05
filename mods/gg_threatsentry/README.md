@@ -20,8 +20,11 @@ addresses are not looked up.
   robbiew (BSD 2-Clause).
 - The screen follows **ThreatSentry** for Mystic BBS by StackFault (Phenom
   Productions, bbs.bottomlessabyss.net).
-- The world map is our own, drawn from [Natural Earth](https://www.naturalearthdata.com/)
-  (public domain) by [`tools/worldmap.py`](../../tools/worldmap.py).
+- The world map is a text bitmap traced from Wikimedia Commons'
+  [Flag map of the World.svg](https://commons.wikimedia.org/wiki/File:Flag_map_of_the_World.svg)
+  by JoKalliauer (public domain), with mountain ranges from
+  [Natural Earth](https://www.naturalearthdata.com/) (public domain), then
+  touched up by hand.
 
 ## The world map
 
@@ -32,18 +35,20 @@ Copy `THREATSENTRY-WORLDMAP.ANS` into your theme's art directory (or
 drawn with (`MAP` in `gg_threatsentry.js`: rows 2-22 from 84N to 58S, columns
 2-79 for all longitudes), so it lands on the caller's spot.
 
-The map is hand-drawn pixel art in the classic BBS style: textured blue sea,
-green land with a black contour, brown mountain ranges, white ice. Its source
-is `worldmap.txt`, 42 lines of 78 characters (`.` sea, `#` land, `^`
-mountains, `*` ice; two lines make one row of half-block cells). Edit it and
-render it again with:
+The map is pixel art in the classic BBS style: textured blue sea, green land
+with a black contour, brown mountain ranges, white ice. Its source is
+`worldmap.txt`, 42 lines of 78 characters (`.` sea, `#` land, `^` mountains,
+`*` ice; two lines make one row of half-block cells). Edit it and render it
+again with:
 
 ```sh
 python3 tools/worldmap.py mods/gg_threatsentry/worldmap.txt THREATSENTRY-WORLDMAP.ANS
 ```
 
-`tools/worldmap-trace.py` draws a first draft of such a bitmap from Natural
-Earth data (needs Pillow), if you want to start over.
+To start a new bitmap from an equirectangular image (any world map with a
+transparent or white sea) there is `tools/worldmap-from-image.py`; from
+Natural Earth data, `tools/worldmap-trace.py`. Both need Pillow and give a
+draft to finish by hand.
 
 If you change `MAP`, change the same numbers in `tools/worldmap.py`.
 
