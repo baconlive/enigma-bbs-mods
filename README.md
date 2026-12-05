@@ -11,7 +11,7 @@ with the rest of the network.
 | [gg_ilc](mods/gg_ilc) | **InterBBS LastCallers**: the last callers of the whole network, the BBSes seen, telnet to them | xq-ilc by xqtr |
 | [gg_ibol](mods/gg_ibol) | **InterBBS OneLiners**, read only | IBOL by Darryl Perry |
 | [gg_mrc_status](mods/gg_mrc_status) | an **MRC status** panel (boards, rooms, users, activity) for any menu | mrc_stat by StackFault |
-| [gg_threatsentry](mods/gg_threatsentry) | **ThreatSentry**: where the caller comes from, threat flags, and a "press ESC twice" bot check | ja_bot_barbeque by robbiew, ThreatSentry by Stackfault |
+| [gg_threatsentry](mods/gg_threatsentry) | **ThreatSentry**: where the caller comes from, threat flags, and a "press ESC twice" bot check | ja_bot_barbeque by robbiew, ThreatSentry by StackFault |
 
 <p align="center">
   <img src="assets/doubleup.png" alt="Double-Up!" width="400"/>
@@ -53,6 +53,8 @@ from the network, never your own announcements still waiting to go out.
 files, so the history is not lost: `doubleup-from-mystic.py` (the
 `dblup.ply` high score board) and `ilc-from-mystic.py` (xq-ilc's
 `users.json` and `bbs.json`). See the mods' READMEs.
+
+`tools/worldmap.py` draws ThreatSentry's world map from Natural Earth data.
 
 ## License
 

@@ -18,9 +18,27 @@ addresses are not looked up.
 - The bot check comes from
   [ja_bot_barbeque](https://github.com/robbiew/enigma-bbs-bot-barbeque) by
   robbiew (BSD 2-Clause).
-- The screen follows **ThreatSentry** for Mystic BBS by Stackfault (Phenom
-  Productions). Its world map art is **not** included: add an 80x24 world map
-  named `THREATSENTRY-WORLDMAP.ANS` to your theme.
+- The screen follows **ThreatSentry** for Mystic BBS by StackFault (Phenom
+  Productions, bbs.bottomlessabyss.net).
+- The world map is our own, drawn from [Natural Earth](https://www.naturalearthdata.com/)
+  (public domain) by [`tools/worldmap.py`](../../tools/worldmap.py).
+
+## The world map
+
+![World map](../../assets/threatsentry-worldmap.png)
+
+Copy `THREATSENTRY-WORLDMAP.ANS` into your theme's art directory (or
+`art/general/`). The marker is placed with the same projection the map is
+drawn with (`MAP` in `gg_threatsentry.js`: rows 2-22 from 84N to 58S, columns
+2-79 for all longitudes), so it lands on the caller's spot. To draw it again,
+or with other colours:
+
+```sh
+curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson
+python3 tools/worldmap.py ne_110m_land.geojson THREATSENTRY-WORLDMAP.ANS
+```
+
+If you change `MAP`, change the same numbers in `tools/worldmap.py`.
 
 ## Menu
 

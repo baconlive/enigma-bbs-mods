@@ -16,8 +16,9 @@
 //    Copyright (c) 2025, robbiew -- BSD 2-Clause License
 //  - the screen (map scale, layout, threat lights) follows ThreatSentry for
 //    Mystic BBS by Stackfault (Phenom Productions,
-//    bbs.bottomlessabyss.net). Its world map art is NOT included: put an
-//    80x24 world map named THREATSENTRY-WORLDMAP.ANS in your theme's art.
+//    bbs.bottomlessabyss.net). The world map is ours: tools/worldmap.py
+//    draws THREATSENTRY-WORLDMAP.ANS from Natural Earth (public domain) with
+//    the projection in MAP below.
 //
 
 // --- MODULE IMPORTS ---
@@ -39,11 +40,22 @@ exports.moduleInfo = {
 };
 
 // --- PYTHON SCRIPT CONFIGS ---
-// Map scaling constants from the Python script
-const MAP_HOFFSET = 4;
-const MAP_WOFFSET = 0;
-const LONG_SCALE_FACTOR = 0.96;
-const LAT_SCALE_FACTOR = 0.93;
+//  Where the map is on screen and what it covers. tools/worldmap.py draws
+//  THREATSENTRY-WORLDMAP.ANS with these very numbers, so the marker lands
+//  on the right spot by construction: keep the two in step.
+const MAP = { top: 2, bottom: 22, left: 2, right: 79, north: 84, south: -58 };
+
+//  latitude/longitude -> [column, row] on the map, clamped to it
+function mapCell(lat, lon) {
+    const rows = MAP.bottom - MAP.top + 1;
+    const cols = MAP.right - MAP.left + 1;
+    const r = Math.floor(((MAP.north - lat) / (MAP.north - MAP.south)) * rows);
+    const c = Math.floor(((((lon + 180) % 360) + 360) % 360 / 360) * cols);
+    return [
+        MAP.left + Math.min(cols - 1, Math.max(0, c)),
+        MAP.top + Math.min(rows - 1, Math.max(0, r)),
+    ];
+}
 
 
 // --- PARSING HELPERS ---
@@ -455,8 +467,7 @@ exports.getModule = class ThreatSentryModule extends MenuModule {
                 ypos = 12; // Default center
 
             if (!isNaN(lat) && !isNaN(long)) {
-                ypos = 23 - Math.floor(((lat + 90) * LAT_SCALE_FACTOR * 23) / 180) + MAP_HOFFSET;
-                xpos = Math.floor(((long + 180) * LONG_SCALE_FACTOR * 79) / 360) + MAP_WOFFSET;
+                [xpos, ypos] = mapCell(lat, long);
             }
 
             // --- Draw Location Box ---
