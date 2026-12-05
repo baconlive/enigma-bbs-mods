@@ -54,7 +54,7 @@ files, so the history is not lost: `doubleup-from-mystic.py` (the
 `dblup.ply` high score board) and `ilc-from-mystic.py` (xq-ilc's
 `users.json` and `bbs.json`). See the mods' READMEs.
 
-`tools/worldmap.py` draws ThreatSentry's world map from Natural Earth data.
+`tools/worldmap.py` renders ThreatSentry's hand-drawn world map from its text bitmap.
 
 ## License
 

@@ -32,16 +32,18 @@ Copy `THREATSENTRY-WORLDMAP.ANS` into your theme's art directory (or
 drawn with (`MAP` in `gg_threatsentry.js`: rows 2-22 from 84N to 58S, columns
 2-79 for all longitudes), so it lands on the caller's spot.
 
-The map is the classic BBS one: textured blue sea, green land with a black
-contour, brown mountain ranges, white ice. To draw it again, or with other
-colours (`pip install pillow` first):
+The map is hand-drawn pixel art in the classic BBS style: textured blue sea,
+green land with a black contour, brown mountain ranges, white ice. Its source
+is `worldmap.txt`, 42 lines of 78 characters (`.` sea, `#` land, `^`
+mountains, `*` ice; two lines make one row of half-block cells). Edit it and
+render it again with:
 
 ```sh
-B=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson
-curl -LO $B/ne_50m_land.geojson
-curl -LO $B/ne_50m_geography_regions_polys.geojson
-python3 tools/worldmap.py ne_50m_land.geojson THREATSENTRY-WORLDMAP.ANS ne_50m_geography_regions_polys.geojson
+python3 tools/worldmap.py mods/gg_threatsentry/worldmap.txt THREATSENTRY-WORLDMAP.ANS
 ```
+
+`tools/worldmap-trace.py` draws a first draft of such a bitmap from Natural
+Earth data (needs Pillow), if you want to start over.
 
 If you change `MAP`, change the same numbers in `tools/worldmap.py`.
 
