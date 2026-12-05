@@ -9,7 +9,7 @@ one text cell (half blocks), so the map is 78x21 cells. Characters:
     .  sea        #  land        ^  mountains        *  ice
 
 The look is the classic one of BBS world maps: textured blue sea, green land
-with a black contour where a cell is half land and half sea, brown mountain
+with a black contour all around the coasts, brown mountain
 ranges, white ice.
 
 The bitmap uses the very same projection as the module (MAP in
@@ -41,23 +41,43 @@ def main(source, target):
     if len(grid) != rows * 2 or any(len(l) != cols for l in grid):
         sys.exit('%s: expected %d lines of %d characters' % (source, rows * 2, cols))
 
+    #  the contour: every sea pixel that touches land (left, right, above,
+    #  below; the map wraps east-west) is drawn black, so the line is
+    #  continuous all around the coasts
+    def land(y, x):
+        return 0 <= y < rows * 2 and grid[y][x % cols] != '.'
+
+    def kind(y, x):
+        ch = grid[y][x]
+        if ch != '.':
+            return ch
+        if land(y - 1, x) or land(y + 1, x) or land(y, x - 1) or land(y, x + 1):
+            return 'contour'
+        return '.'
+
     out = ['\x1b[0m\x1b[2J']
     for r in range(rows):
         out.append('\x1b[%d;%dH' % (TOP + r, LEFT))
         current = None
         for c in range(cols):
-            top, bottom = grid[2 * r][c], grid[2 * r + 1][c]
+            top, bottom = kind(2 * r, c), kind(2 * r + 1, c)
             if top == '.' and bottom == '.':
                 cell, sgr = SEA
-            elif top != '.' and bottom != '.':
+            elif top == 'contour' and bottom == 'contour':
+                cell, sgr = ' ', '0;40'
+            elif top in FG and bottom in FG:
                 #  both land: ice, then mountains, win over plain land
                 cell, sgr = FULL['*' if '*' in (top, bottom) else '^' if '^' in (top, bottom) else '#']
-            else:
-                #  half land, half sea: the land half in its colour, the sea
-                #  half black -- that is the contour
-                what = top if top != '.' else bottom
-                cell = '▀' if top != '.' else '▄'
+            elif 'contour' in (top, bottom) and (top in FG or bottom in FG):
+                #  land on one half, the contour on the other
+                what = top if top in FG else bottom
+                cell = '\u2580' if top in FG else '\u2584'
                 sgr = FG[what] + ';40'
+            else:
+                #  the contour on one half, open sea on the other: the sea
+                #  half in plain blue, the texture cannot be halved
+                cell = '\u2580' if top == '.' else '\u2584'
+                sgr = '0;34;40'
             if sgr != current:
                 out.append('\x1b[0;%sm' % sgr)
                 current = sgr
