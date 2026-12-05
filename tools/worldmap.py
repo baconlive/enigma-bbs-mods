@@ -41,17 +41,27 @@ def main(source, target):
     if len(grid) != rows * 2 or any(len(l) != cols for l in grid):
         sys.exit('%s: expected %d lines of %d characters' % (source, rows * 2, cols))
 
-    #  the contour: every sea pixel that touches land (left, right, above,
-    #  below; the map wraps east-west) is drawn black, so the line is
-    #  continuous all around the coasts
+    #  The contour: a sea pixel that touches land (left, right, above,
+    #  below; the map wraps east-west) is drawn black -- but only if it also
+    #  touches open sea. A strait one or two pixels wide would otherwise go
+    #  all black, and the Mediterranean or the Caribbean would vanish.
     def land(y, x):
         return 0 <= y < rows * 2 and grid[y][x % cols] != '.'
+
+    def near(y, x):
+        return [(y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)]
+
+    def coastal(y, x):
+        return not land(y, x) and 0 <= y < rows * 2 and any(land(*n) for n in near(y, x))
+
+    def open_sea(y, x):
+        return 0 <= y < rows * 2 and not land(y, x) and not coastal(y, x)
 
     def kind(y, x):
         ch = grid[y][x]
         if ch != '.':
             return ch
-        if land(y - 1, x) or land(y + 1, x) or land(y, x - 1) or land(y, x + 1):
+        if coastal(y, x) and any(open_sea(*n) for n in near(y, x)):
             return 'contour'
         return '.'
 
@@ -68,11 +78,13 @@ def main(source, target):
             elif top in FG and bottom in FG:
                 #  both land: ice, then mountains, win over plain land
                 cell, sgr = FULL['*' if '*' in (top, bottom) else '^' if '^' in (top, bottom) else '#']
-            elif 'contour' in (top, bottom) and (top in FG or bottom in FG):
-                #  land on one half, the contour on the other
+            elif top in FG or bottom in FG:
+                #  land on one half; the contour (black) or a narrow strait
+                #  (plain blue) on the other
                 what = top if top in FG else bottom
+                other = bottom if top in FG else top
                 cell = '\u2580' if top in FG else '\u2584'
-                sgr = FG[what] + ';40'
+                sgr = FG[what] + (';40' if other == 'contour' else ';44')
             else:
                 #  the contour on one half, open sea on the other: the sea
                 #  half in plain blue, the texture cannot be halved
