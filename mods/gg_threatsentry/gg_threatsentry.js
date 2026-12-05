@@ -431,7 +431,7 @@ exports.getModule = class ThreatSentryModule extends MenuModule {
             const borderStyles = {
                 style1: ['\u2588', '\u2580', '\u2588', '\u2588', '\u2588', '\u2584', '\u2588'], // Style 1 (full block)
                 style2: ['\u250C', '\u2500', '\u2510', '\u2502', '\u2514', '\u2500', '\u2518'], // Style 2 (heavy dash)
-                style3: ['\u22C5', '\u2500', '\u2022', '\u2502', '\u2022', '\u2500', '\u2022'] // Style 2 + Corner dots
+                style3: ['\u00B7', '\u2500', '\u2219', '\u2502', '\u2219', '\u2500', '\u2219'] // Style 2 + corner dots (CP437: B7 and 2219 exist, 22C5 and 2022 do not)
             };
 
             // Select the chosen style array, defaulting to 'style1' if not found
