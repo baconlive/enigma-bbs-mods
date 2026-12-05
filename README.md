@@ -58,6 +58,12 @@ files, so the history is not lost: `doubleup-from-mystic.py` (the
 
 ## License
 
-BSD 2-Clause (see [LICENSE](LICENSE)), except `mods/gg_ilc`, which is GPL 3
-like the xq-ilc script it comes from. The original authors are credited in
-each mod.
+BSD 2-Clause (see [LICENSE](LICENSE)), with two exceptions:
+
+- `mods/gg_ilc` is GPL 3 (see [mods/gg_ilc/LICENSE](mods/gg_ilc/LICENSE)),
+  like the xq-ilc script it is ported from;
+- `mods/gg_threatsentry` contains code from
+  [ja_bot_barbeque](https://github.com/robbiew/enigma-bbs-bot-barbeque),
+  Copyright (c) 2025, robbiew, BSD 2-Clause License.
+
+The original authors are credited in each mod.
