@@ -128,6 +128,7 @@ exports.getModule = class ThreatSentryModule extends MenuModule {
             escapeMaxInterval: 1500, //  ms between the two ESC presses
             timeoutAction: 'disconnect', //  or 'continue' to let everyone in
             prompt: 'press ESC twice to continue',
+            timeZone: '', //  the BBS's time zone for the "BBS" clock, e.g. Europe/Rome
             ...(this.menuConfig.config || {}),
         };
 
@@ -360,20 +361,18 @@ exports.getModule = class ThreatSentryModule extends MenuModule {
         term.write(boxColor + ansi.goto(ybox + h, xbox) + bl + hline + br);
 
         // --- Draw Info ---
+        //  "HH:mm" in a time zone; the BBS's own is config.timeZone, or the
+        //  process's (TZ) when not set -- a container without TZ runs on UTC
         const curtime = new Date();
-        let loctimeStr = '';
-        if (lookup.timezone) {
+        const hhmm = tz => {
             try {
-                // Get 'HH:mm' in the target timezone
-                loctimeStr = new Date(curtime.toLocaleString('en-US', { timeZone: lookup.timezone })).toLocaleTimeString('it-IT', {
-                    hour: '2-digit',
-                    minute: '2-digit',
-                });
+                return curtime.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: tz || undefined });
             } catch (e) {
-                /* invalid timezone */
+                return ''; //  unknown time zone name
             }
-        }
-        const curtimeStr = curtime.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+        };
+        const loctimeStr = lookup.timezone ? hhmm(lookup.timezone) : '';
+        const curtimeStr = hhmm(this.config.timeZone) || hhmm();
 
         // Headers
         term.write(ansi.goto(ybox + 1, xbox + 2) + headColor + 'City:     ' + textColor + (lookup.city || 'Unk'));
@@ -386,9 +385,9 @@ exports.getModule = class ThreatSentryModule extends MenuModule {
                 textColor +
                 curtimeStr +
                 altColor +
-                ' \u2022BBS ' +
+                ' \u00B7BBS ' + //  the middle dot is in CP437; U+2022 is not
                 reset +
-                (loctimeStr ? textColor + loctimeStr + altColor + ' \u2022LOC' : '')
+                (loctimeStr ? textColor + loctimeStr + altColor + ' \u00B7LOC' : '')
         );
 
         // Threat Header

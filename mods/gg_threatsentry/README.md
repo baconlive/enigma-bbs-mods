@@ -64,6 +64,7 @@ threatSentry: {
         escapeMaxInterval: 1500    //  ms between the two ESC
         timeoutAction: disconnect  //  or "continue" to let everyone in
         prompt: "press ESC twice to continue"
+        timeZone: Europe/Rome      //  the "BBS" clock; default: the process's TZ
         //  apiKey: "..."          //  ipdata.co, optional
         //  borderStyle: style2    //  style1 blocks, style2 lines, style3 dots
         //  testIp: "1.2.3.4"      //  try the screen with another address
