@@ -1,120 +1,128 @@
 #!/usr/bin/env python3
-"""World map for gg_threatsentry, drawn from Natural Earth.
+"""World map for gg_threatsentry, drawn from Natural Earth (public domain).
 
-    python3 tools/worldmap.py ne_110m_land.geojson THREATSENTRY-WORLDMAP.ANS
+    python3 tools/worldmap.py ne_50m_land.geojson THREATSENTRY-WORLDMAP.ANS [ne_50m_geography_regions_polys.geojson]
 
-ne_110m_land.geojson is Natural Earth's 1:110m land (public domain):
-https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson
+Data, from https://github.com/nvkelso/natural-earth-vector/tree/master/geojson :
+    ne_50m_land.geojson                     the coastlines (required)
+    ne_50m_geography_regions_polys.geojson  mountain ranges, drawn in brown (optional)
+
+Needs Pillow (pip install pillow): the polygons are rasterized, then every text
+cell is read as two pixels (half blocks), so the coastline has twice the
+vertical resolution. The look is the classic one of BBS world maps: textured
+blue sea, green land with a black contour where a cell is half land and half
+sea, brown mountains, white ice.
 
 The map uses the very same projection as the module (MAP in
 gg_threatsentry.js): rows 2-22 from 84N to 58S, columns 2-79 for the whole
-longitude range. Every text cell is two "pixels" high (half blocks), so the
-coastline has twice the vertical resolution. Row 1, row 23 and columns 1 and
-80 are left to the frame the module draws.
+longitude range. Row 1, row 23 and columns 1 and 80 are left to the frame the
+module draws. Keep the two in step.
 """
 import json
 import sys
+
+from PIL import Image, ImageDraw
 
 #  keep in step with MAP in gg_threatsentry.js
 TOP, BOTTOM, LEFT, RIGHT = 2, 22, 2, 79
 NORTH, SOUTH = 84.0, -58.0
 
-OCEAN_BG = 44      # blue background
-OCEAN = '1;34'     # the ocean's texture, light blue on blue
-COAST = '1;32'     # bright green: land next to the sea
-LAND = '0;32'      # green: inland
-ICE = '1;37'       # white
-SAMPLES = 4        # samples per pixel side
+OVER = 8           # raster pixels per map pixel, per side
+LAND_MIN = 0.35    # share of a map pixel that must be land to count as land
+MTN_MIN = 0.5
+
+SEA = ('▒', '1;34;44')          # textured blue
+LAND_FG, ICE_FG = '0;32', '1;37'     # green, white: half blocks on black
+LAND_FULL = ('█', '0;32;40')
+MTN_FULL = ('▒', '0;33;42')     # yellow on green reads as brown
+ICE_FULL = ('▒', '1;30;47')     # grey on white, like snow
 
 
-def rings(geo):
+def rings(geo, keep=lambda f: True):
     for f in geo['features']:
+        if not keep(f):
+            continue
         g = f['geometry']
         polys = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']
         for poly in polys:
-            yield poly  # outer ring first, then holes
+            yield poly
 
 
-def inside(ring, lon, lat):
-    hit = False
-    j = len(ring) - 1
-    for i in range(len(ring)):
-        xi, yi = ring[i][0], ring[i][1]
-        xj, yj = ring[j][0], ring[j][1]
-        if (yi > lat) != (yj > lat) and lon < (xj - xi) * (lat - yi) / (yj - yi) + xi:
-            hit = not hit
-        j = i
-    return hit
+def raster(geo, cols, rows2, keep=lambda f: True):
+    """A cols*OVER x rows2*OVER bitmap of the polygons, then the share of each
+    map pixel that is covered."""
+    w, h = cols * OVER, rows2 * OVER
+    img = Image.new('1', (w, h), 0)
+    draw = ImageDraw.Draw(img)
+
+    def xy(lon, lat):
+        return ((lon + 180.0) / 360.0 * w, (NORTH - lat) / (NORTH - SOUTH) * h)
+
+    for poly in rings(geo, keep):
+        draw.polygon([xy(*c[:2]) for c in poly[0]], fill=1)
+        for hole in poly[1:]:
+            draw.polygon([xy(*c[:2]) for c in hole], fill=0)
+    px = img.load()
+    share = [[0.0] * cols for _ in range(rows2)]
+    for y in range(rows2):
+        for x in range(cols):
+            n = 0
+            for a in range(OVER):
+                for b in range(OVER):
+                    n += px[x * OVER + b, y * OVER + a]
+            share[y][x] = n / (OVER * OVER)
+    return share
 
 
-def main(source, target):
-    polys = list(rings(json.load(open(source, encoding='utf-8'))))
-    boxes = []
-    for p in polys:
-        xs = [c[0] for c in p[0]]
-        ys = [c[1] for c in p[0]]
-        boxes.append((min(xs), max(xs), min(ys), max(ys)))
-
-    def land(lon, lat):
-        for p, (x0, x1, y0, y1) in zip(polys, boxes):
-            if x0 <= lon <= x1 and y0 <= lat <= y1 and inside(p[0], lon, lat):
-                if not any(inside(h, lon, lat) for h in p[1:]):
-                    return True
-        return False
-
+def main(land_file, target, regions_file=None):
     rows = BOTTOM - TOP + 1
     cols = RIGHT - LEFT + 1
-    dlat = (NORTH - SOUTH) / (rows * 2)   # two pixels per row
-    dlon = 360.0 / cols
+    rows2 = rows * 2
 
-    def pixel(px_row, col):
-        n = 0
-        for a in range(SAMPLES):
-            for b in range(SAMPLES):
-                lat = NORTH - (px_row + (a + 0.5) / SAMPLES) * dlat
-                lon = -180.0 + (col + (b + 0.5) / SAMPLES) * dlon
-                n += land(lon, lat)
-        return n * 2 >= SAMPLES * SAMPLES
+    land = raster(json.load(open(land_file, encoding='utf-8')), cols, rows2)
+    mtn = [[0.0] * cols for _ in range(rows2)]
+    if regions_file:
+        mtn = raster(
+            json.load(open(regions_file, encoding='utf-8')),
+            cols,
+            rows2,
+            keep=lambda f: f['properties'].get('FEATURECLA') == 'Range/mtn',
+        )
 
-    grid = [[pixel(y, x) for x in range(cols)] for y in range(rows * 2)]
-
-    def colour(y, x):
-        if not grid[y][x]:
+    def kind(y, x):
+        if land[y][x] < LAND_MIN:
             return None
-        lat = NORTH - (y + 0.5) * dlat
-        lon = -180.0 + (x + 0.5) * dlon
-        #  ice: the far north, Antarctica, and Greenland (west of 40W, or north
-        #  of 69N); Iceland, at 63-66N and 13-24W, stays green
+        lat = NORTH - (y + 0.5) * (NORTH - SOUTH) / rows2
+        lon = -180.0 + (x + 0.5) * 360.0 / cols
+        #  ice: the far north, Antarctica, Greenland (not Iceland)
         greenland = -75 < lon < -10 and (lat > 69 or (lat > 59 and lon < -40))
         if lat > 72 or lat < -60 or greenland:
-            return ICE
-        near = [(y - 1, x), (y + 1, x), (y, (x - 1) % cols), (y, (x + 1) % cols)]
-        sea = any(0 <= a < rows * 2 and not grid[a][b] for a, b in near)
-        return COAST if sea else LAND
+            return 'ice'
+        return 'mtn' if mtn[y][x] >= MTN_MIN else 'land'
 
     out = ['\x1b[0m\x1b[2J']
     for r in range(rows):
         out.append('\x1b[%d;%dH' % (TOP + r, LEFT))
         current = None
         for c in range(cols):
-            top, bottom = colour(2 * r, c), colour(2 * r + 1, c)
+            top, bottom = kind(2 * r, c), kind(2 * r + 1, c)
             if top is None and bottom is None:
-                #  open sea: a light texture, every other cell
-                cell = '\u2591' if (r + c) % 2 else ' '
-                sgr = '0;%s;%d' % (OCEAN, OCEAN_BG)
-            elif top == bottom:
-                cell, sgr = '\u2588', '0;%s;%d' % (top, OCEAN_BG)
-            elif bottom is None:
-                cell, sgr = '\u2580', '0;%s;%d' % (top, OCEAN_BG)
-            elif top is None:
-                cell, sgr = '\u2584', '0;%s;%d' % (bottom, OCEAN_BG)
+                cell, sgr = SEA
+            elif top is not None and bottom is not None:
+                if 'ice' in (top, bottom):
+                    cell, sgr = ICE_FULL
+                elif 'mtn' in (top, bottom):
+                    cell, sgr = MTN_FULL
+                else:
+                    cell, sgr = LAND_FULL
             else:
-                #  two kinds of land in one cell: the upper half wins, the
-                #  lower one becomes the background (green, from the 8)
-                low = 42 if bottom in (LAND, COAST) else 47
-                cell, sgr = '\u2580', '0;%s;%d' % (top, low)
+                #  half land, half sea: the land half in its colour, the sea
+                #  half black -- that is the contour
+                what = top if top is not None else bottom
+                cell = '▀' if top is not None else '▄'
+                sgr = (ICE_FG if what == 'ice' else LAND_FG) + ';40'
             if sgr != current:
-                out.append('\x1b[%sm' % sgr)
+                out.append('\x1b[0;%sm' % sgr)
                 current = sgr
             out.append(cell)
     out.append('\x1b[0m')
@@ -124,6 +132,6 @@ def main(source, target):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         sys.exit(__doc__)
-    main(sys.argv[1], sys.argv[2])
+    main(*sys.argv[1:])

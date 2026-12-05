@@ -30,12 +30,17 @@ addresses are not looked up.
 Copy `THREATSENTRY-WORLDMAP.ANS` into your theme's art directory (or
 `art/general/`). The marker is placed with the same projection the map is
 drawn with (`MAP` in `gg_threatsentry.js`: rows 2-22 from 84N to 58S, columns
-2-79 for all longitudes), so it lands on the caller's spot. To draw it again,
-or with other colours:
+2-79 for all longitudes), so it lands on the caller's spot.
+
+The map is the classic BBS one: textured blue sea, green land with a black
+contour, brown mountain ranges, white ice. To draw it again, or with other
+colours (`pip install pillow` first):
 
 ```sh
-curl -LO https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson
-python3 tools/worldmap.py ne_110m_land.geojson THREATSENTRY-WORLDMAP.ANS
+B=https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson
+curl -LO $B/ne_50m_land.geojson
+curl -LO $B/ne_50m_geography_regions_polys.geojson
+python3 tools/worldmap.py ne_50m_land.geojson THREATSENTRY-WORLDMAP.ANS ne_50m_geography_regions_polys.geojson
 ```
 
 If you change `MAP`, change the same numbers in `tools/worldmap.py`.
