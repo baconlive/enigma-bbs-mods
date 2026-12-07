@@ -1,0 +1,24 @@
+ [1;30mùúÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄ[0;36m FILE INDEX KEYS [1;30mÄÄúù[0m
+
+     [1;36mENTER[0m              [0;36mopen the area (only its new files, if any)[0m
+     [1;36mL[0m                  [0;36mopen the whole area, new files or not[0m
+     [1;36mUp/Down PgUp/PgDn[0m  [0;36mmove[0m
+     [1;36mHome/End[0m           [0;36mfirst / last area[0m
+     [1;36mN  or TAB[0m          [0;36mnext area with new files[0m
+     [1;36mF[0m                  [0;36mshow only areas with new files[0m
+     [1;36mM[0m                  [0;36mmark the highlighted area seen[0m
+     [1;36mU[0m                  [0;36mshow it as new again (undoes M)[0m
+     [1;36mR[0m                  [0;36mre-scan for new files[0m
+     [1;36mS[0m                  [0;36msort by the next column[0m
+     [1;36mO[0m                  [0;36mflip the sort order[0m
+     [1;36m?  or H[0m            [0;36mthis help[0m
+     [1;36mQ  or ESC[0m          [0;36mquit back to the main menu[0m
+
+     [1;30mAreas with new files are lit. New means new to you, area by area.[0m
+     [1;30mOpening an area changes nothing: only M and U move the mark, and U[0m
+     [1;30mundoes M. The other areas always keep their own count.[0m
+     [1;30mUpload, download queue, filters and export: the file base menu.[0m
+
+
+ [1;30mùúÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄÄúù[0m
+                            [1;30mpress any key to return[0m

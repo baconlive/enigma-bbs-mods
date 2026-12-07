@@ -11,6 +11,7 @@ with the rest of the network.
 | [gg_ilc](mods/gg_ilc) | **InterBBS LastCallers**: the last callers of the whole network, the BBSes seen, telnet to them | xq-ilc by xqtr |
 | [gg_ibol](mods/gg_ibol) | **InterBBS OneLiners**, read only | IBOL by Darryl Perry |
 | [gg_mrc_status](mods/gg_mrc_status) | an **MRC status** panel (boards, rooms, users, activity) for any menu | mrc_stat by StackFault |
+| [gg_fileboard](mods/gg_fileboard) | a **file area index**: files, size and new files per area, with a new-file pointer for each area | written for ENiGMA½, after NuSkooler's lampboard |
 | [gg_threatsentry](mods/gg_threatsentry) | **ThreatSentry**: where the caller comes from, threat flags, and a "press ESC twice" bot check | ja_bot_barbeque by robbiew, ThreatSentry by StackFault |
 
 <p align="center">

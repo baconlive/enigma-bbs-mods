@@ -1,0 +1,108 @@
+//
+//  gg_fileboard: the file area index. Add this menu to your menu file (or
+//  `includes` this file) and send a key to fileboardMain.
+//
+//  The view sizes match the art in art/FILEBRD.ANS: the table on rows 3-18,
+//  columns 3-76, the text lines at column 4. Change them with the art.
+//
+{
+    menus: {
+        fileboardMain: {
+            desc: File Index
+            module: @userModule:gg_fileboard
+            //  no "art" key: the module draws config.art.main and
+            //  config.art.help itself
+            config: {
+                //  see ConfigDefaults in the module for the full list
+                //  groups: [ { name: "fsxNet", prefix: "fsx_" } ]
+            }
+            form: {
+                0: {
+                    mci: {
+                        //  the area table
+                        TV1: {
+                            focus: true
+                            submit: true
+                            argName: areaTag
+                            width: 74
+                            height: 16
+                        }
+                        //  status line
+                        TL2: {
+                            width: 74
+                        }
+                        //  description of the focused area
+                        TL3: {
+                            width: 74
+                            textOverflow: ".."
+                        }
+                        //  free lines (mainInfoFormat10 ...)
+                        TL10: {
+                            width: 36
+                        }
+                        TL11: {
+                            width: 36
+                        }
+                        TL12: {
+                            width: 74
+                        }
+                    }
+                    submit: {
+                        *: [
+                            {
+                                value: {
+                                    areaTag: null
+                                }
+                                action: @method:openArea
+                            }
+                        ]
+                    }
+                    actionKeys: [
+                        {
+                            //  the whole area, not only its new files
+                            keys: [ "l", "shift + l" ]
+                            action: @method:openAllFiles
+                        }
+                        {
+                            keys: [ "n", "shift + n", "tab" ]
+                            action: @method:nextNew
+                        }
+                        {
+                            keys: [ "f", "shift + f" ]
+                            action: @method:toggleFilter
+                        }
+                        {
+                            keys: [ "m", "shift + m" ]
+                            action: @method:markSeen
+                        }
+                        {
+                            //  the opposite of M
+                            keys: [ "u", "shift + u" ]
+                            action: @method:unmarkSeen
+                        }
+                        {
+                            keys: [ "r", "shift + r" ]
+                            action: @method:rescan
+                        }
+                        {
+                            keys: [ "s", "shift + s" ]
+                            action: @method:cycleSort
+                        }
+                        {
+                            keys: [ "o", "shift + o" ]
+                            action: @method:toggleSortOrder
+                        }
+                        {
+                            keys: [ "?", "h", "shift + h" ]
+                            action: @method:help
+                        }
+                        {
+                            keys: [ "q", "shift + q", "escape" ]
+                            action: @method:quit
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}
