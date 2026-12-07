@@ -45,7 +45,9 @@
 //
 //  Announcing our own logins (moduleInitialize, UserLogin event) follows
 //  ilc.publish of the menu that runs this module. Writing to the echo is
-//  not sending: the message leaves when ENiGMA's FTN exporter runs.
+//  not sending: the message leaves when ENiGMA's FTN exporter runs. After
+//  it, at every login, the list is brought up to date with the echo (ours
+//  included), so it does not wait for someone to open the module.
 //
 
 const { MenuModule } = require('../../core/menu_module.js');
@@ -70,7 +72,7 @@ exports.moduleInfo = {
     desc: 'InterBBS LastCallers, a port of xq-ilc by xqtr',
     author: 'Guido Giorgi',
     packageName: 'cloud.gglab.enigma-bbs-ilc',
-    version: '1.1.0',
+    version: '1.2.0',
 };
 
 const FROM = 'ibbslastcall';
@@ -109,14 +111,10 @@ function configFor(client) {
     return Object.assign({}, Defaults, found ? found.config.ilc : {});
 }
 
-function announce(user) {
-    const client = getConnectionByUserId(user.userId);
-    if (!client) {
-        return;
-    }
-    const cfg = configFor(client);
+function announce(client, cfg, cb) {
+    const user = client.user;
     if (!cfg.publish || !user.isVisible()) {
-        return; //  as xq-ilc with an invisible login (IL)
+        return cb(); //  as xq-ilc with an invisible login (IL)
     }
     const now = moment();
     const lines = [
@@ -137,20 +135,45 @@ function announce(user) {
     });
     msg.persist(err => {
         if (err) {
-            return client.log.warn({ error: err.message }, 'InterBBS LastCallers: login not announced');
+            client.log.warn({ error: err.message }, 'InterBBS LastCallers: login not announced');
+        } else {
+            client.log.info('InterBBS LastCallers: login announced');
         }
-        client.log.info('InterBBS LastCallers: login announced');
+        return cb();
+    });
+}
+
+//  At every login, after the announcement: the list is read from the message
+//  base, so without this it only moved when someone opened the module, and
+//  calls (ours too) waited there until then. Same steps as the module, on a
+//  connection of its own.
+function syncAtLogin(client, cfg) {
+    loadDatabaseForMod(exports.moduleInfo, (err, db) => {
+        if (err) {
+            return client.log.warn({ error: err.message }, 'InterBBS LastCallers: database');
+        }
+        const reader = Object.create(exports.getModule.prototype);
+        Object.assign(reader, { db, cfg, client });
+        try {
+            reader._sync();
+        } catch (e) {
+            client.log.warn({ error: e.message }, 'InterBBS LastCallers: sync at login');
+        } finally {
+            db.close();
+        }
     });
 }
 
 exports.moduleInitialize = (initInfo, cb) => {
     Events.addListener(Events.getSystemEvents().UserLogin, e => {
         try {
-            if (e && e.user) {
-                announce(e.user);
+            const client = e && e.user && getConnectionByUserId(e.user.userId);
+            if (client) {
+                const cfg = configFor(client);
+                announce(client, cfg, () => syncAtLogin(client, cfg));
             }
         } catch (err) {
-            /* a missed announcement must not touch the login */
+            /* a missed announcement or sync must not touch the login */
         }
     });
     return cb(null);
@@ -196,12 +219,7 @@ exports.getModule = class InterBbsLastCallersModule extends MenuModule {
             }
             this.db = db;
             try {
-                this._schema();
-                this._importMystic();
-                this._readNetwork();
-                this._readSbbs();
-                this._deleteProcessed(FROM, TO, parseInt(this._state('last_message_id') || '0', 10));
-                this._deleteProcessed(FROM_SBBS, TO, parseInt(this._state('last_sbbs_message_id') || '0', 10));
+                this._sync();
             } catch (e) {
                 this.client.log.error({ error: e.message }, 'InterBBS LastCallers: start');
                 return this.prevMenu();
@@ -238,6 +256,18 @@ exports.getModule = class InterBbsLastCallersModule extends MenuModule {
     }
 
     //  ── database ─────────────────────────────────────────────────────────
+
+    //  Brings the mod's database up to the message base: what came from the
+    //  network, and our own announcements, since the last read. Uses only
+    //  this.db, this.cfg and this.client.log, so syncAtLogin() runs it too.
+    _sync() {
+        this._schema();
+        this._importMystic();
+        this._readNetwork();
+        this._readSbbs();
+        this._deleteProcessed(FROM, TO, parseInt(this._state('last_message_id') || '0', 10));
+        this._deleteProcessed(FROM_SBBS, TO, parseInt(this._state('last_sbbs_message_id') || '0', 10));
+    }
 
     _schema() {
         //  1.0.0 had Italian names: rename in place, data kept

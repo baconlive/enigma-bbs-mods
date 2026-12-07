@@ -57,6 +57,10 @@ Logins are announced by the module itself (it listens to the `UserLogin`
 event), using the `config.ilc` block of the first menu in the caller's theme
 that has one. Invisible logins are not announced.
 
+At every login, after the announcement, the module also reads what reached
+the echo since its last read (calls from the network and our own), so the
+list is current without waiting for someone to open it.
+
 ## Moving from Mystic
 
 ```sh
