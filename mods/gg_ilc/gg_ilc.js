@@ -72,7 +72,7 @@ exports.moduleInfo = {
     desc: 'InterBBS LastCallers, a port of xq-ilc by xqtr',
     author: 'Guido Giorgi',
     packageName: 'cloud.gglab.enigma-bbs-ilc',
-    version: '1.2.0',
+    version: '1.3.0',
 };
 
 const FROM = 'ibbslastcall';
@@ -87,7 +87,12 @@ const Defaults = {
     address: '', //  how to reach this BBS, "host:port"
     system: 'Linux',
     telnetMenu: 'ilcTelnet', //  a telnet_bridge menu
+    waitForVisibility: false, //  announce when gg_invisible has asked, not at login
 };
+
+//  gg_invisible's event (its VisibilityEvent): { user, client, visible }
+//  once the caller has said whether the login is invisible
+const VisibilityEvent = 'cloud.gglab.enigma-bbs-invisible.decided';
 
 const rot47 = s =>
     String(s).replace(/[!-~]/g, c => String.fromCharCode(33 + ((c.charCodeAt(0) + 14) % 94)));
@@ -164,18 +169,29 @@ function syncAtLogin(client, cfg) {
     });
 }
 
+//  waitForVisibility: false announces at UserLogin; true waits for
+//  gg_invisible, because ENiGMA fires UserLogin before any menu, when an
+//  invisible login is still visible.
+function onLogin(client, waiting) {
+    try {
+        if (!client) {
+            return;
+        }
+        const cfg = configFor(client);
+        if (!!cfg.waitForVisibility !== waiting) {
+            return;
+        }
+        announce(client, cfg, () => syncAtLogin(client, cfg));
+    } catch (err) {
+        /* a missed announcement or sync must not touch the login */
+    }
+}
+
 exports.moduleInitialize = (initInfo, cb) => {
     Events.addListener(Events.getSystemEvents().UserLogin, e => {
-        try {
-            const client = e && e.user && getConnectionByUserId(e.user.userId);
-            if (client) {
-                const cfg = configFor(client);
-                announce(client, cfg, () => syncAtLogin(client, cfg));
-            }
-        } catch (err) {
-            /* a missed announcement or sync must not touch the login */
-        }
+        onLogin(e && e.user && getConnectionByUserId(e.user.userId), false);
     });
+    Events.addListener(VisibilityEvent, e => onLogin(e && e.client, true));
     return cb(null);
 };
 

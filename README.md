@@ -14,6 +14,7 @@ with the rest of the network.
 | [gg_fileboard](mods/gg_fileboard) | a **file area index**: files, size and new files per area, with a new-file pointer for each area | written for ENiGMA½, after NuSkooler's lampboard |
 | [gg_threatsentry](mods/gg_threatsentry) | **ThreatSentry**: where the caller comes from, threat flags, and a "press ESC twice" bot check | ja_bot_barbeque by robbiew, ThreatSentry by StackFault |
 | [gg_nodelist](mods/gg_nodelist) | **nodelists** for the board: finds the newest nodelist and pointlist of each network in the file areas, compiles them, and answers address and name lookups for other mods | written for ENiGMA½ |
+| [gg_invisible](mods/gg_invisible) | **invisible login**, asked to the sysop at login as Mystic does: hidden from who's online and last callers, and not announced by gg_ilc | Mystic's invisible login |
 
 <p align="center">
   <img src="assets/doubleup.png" alt="Double-Up!" width="400"/>

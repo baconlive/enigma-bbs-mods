@@ -39,6 +39,7 @@ ilc: {
         ilc: {
             areaTag: fsx_dat
             publish: false             //  announce our logins in the echo
+            waitForVisibility: false   //  true with gg_invisible in the login sequence
             address: "bbs.example.org:23"  //  how others reach us
             system: Linux
             telnetMenu: ilcTelnet
@@ -60,6 +61,12 @@ that has one. Invisible logins are not announced.
 At every login, after the announcement, the module also reads what reached
 the echo since its last read (calls from the network and our own), so the
 list is current without waiting for someone to open it.
+
+With `waitForVisibility: true` in the `ilc` block, the call is announced
+when [gg_invisible](../gg_invisible/README.md) has asked whether the login
+is invisible, not at `UserLogin`: ENiGMA fires that event as soon as the
+password checks out, before the question, so an invisible login would
+otherwise reach the network anyway.
 
 ## Moving from Mystic
 
