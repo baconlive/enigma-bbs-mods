@@ -44,6 +44,7 @@ ilc: {
             system: Linux
             telnetMenu: ilcTelnet
             deleteProcessed: false     //  remove the messages already read
+            dateFormat: DD/MM/YY       //  how call dates are shown (moment.js format)
         }
     }
 }
@@ -57,6 +58,13 @@ ilcTelnet: {
 Logins are announced by the module itself (it listens to the `UserLogin`
 event), using the `config.ilc` block of the first menu in the caller's theme
 that has one. Invisible logins are not announced.
+
+Every BBS sends the date of a call in its own format (Mystic's is the
+sysop's choice): `10/12/26` may be 10 December, 12 October or, from a board
+that writes the year first, 26 December 2010. The list shows them all in
+`dateFormat`, picking for each the reading closest to the date of its
+message; a date that cannot be read at all is replaced by the date of the
+message.
 
 At every login, after the announcement, the module also reads what reached
 the echo since its last read (calls from the network and our own), so the

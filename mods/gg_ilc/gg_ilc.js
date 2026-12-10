@@ -72,7 +72,7 @@ exports.moduleInfo = {
     desc: 'InterBBS LastCallers, a port of xq-ilc by xqtr',
     author: 'Guido Giorgi',
     packageName: 'cloud.gglab.enigma-bbs-ilc',
-    version: '1.3.0',
+    version: '1.3.1',
 };
 
 const FROM = 'ibbslastcall';
@@ -88,6 +88,7 @@ const Defaults = {
     system: 'Linux',
     telnetMenu: 'ilcTelnet', //  a telnet_bridge menu
     waitForVisibility: false, //  announce when gg_invisible has asked, not at login
+    dateFormat: 'DD/MM/YY', //  how dates are shown, whatever format each BBS sent
 };
 
 //  gg_invisible's event (its VisibilityEvent): { user, client, visible }
@@ -104,6 +105,46 @@ function clean(s, max = 60) {
         .replace(/[\x00-\x1f\x7f]/g, '')
         .trim()
         .slice(0, max);
+}
+
+//  Each BBS sends the date of a call in its own format: Mystic's is the
+//  sysop's choice, so "10/12/26" is 10 December from one board, 12 October
+//  from another and 26 December 2010 from a third. Every reading is tried
+//  (day/month/year, month/day/year, year/month/day) and the one closest to
+//  the time of the message wins: they are weeks apart, or the same day.
+//  Without that time, the only valid reading or the date as sent; a date
+//  that cannot be read ("02'Dec26") gives way to the time of the message.
+function callDate(raw, atMs, format) {
+    const text = String(raw || '').trim();
+    const fallback = () => (atMs > 0 ? moment(atMs).format(format || Defaults.dateFormat) : text);
+    const m = /^(\d{1,4})[/.-](\d{1,2})[/.-](\d{1,4})$/.exec(text);
+    if (!m) {
+        return fallback();
+    }
+    const [a, b, c] = m.slice(1, 4).map(n => parseInt(n, 10));
+    const fullYear = (n, digits) => (digits >= 3 ? n : n < 70 ? 2000 + n : 1900 + n);
+    const readings = [];
+    if (m[1].length <= 2) {
+        readings.push([fullYear(c, m[3].length), b, a]); //  day/month/year
+        readings.push([fullYear(c, m[3].length), a, b]); //  month/day/year
+    }
+    if (m[3].length <= 2) {
+        readings.push([fullYear(a, m[1].length), b, c]); //  year/month/day
+    }
+    const dates = readings
+        .map(([year, month, day]) => moment({ year, month: month - 1, day }))
+        .filter(d => d.isValid());
+    if (!dates.length) {
+        return fallback();
+    }
+    let best = dates[0];
+    if (atMs > 0) {
+        const dist = d => Math.abs(d.valueOf() - atMs);
+        best = _.minBy(dates, dist);
+    } else if (dates.some(d => !d.isSame(best, 'day'))) {
+        return text; //  no way to tell
+    }
+    return best.format(format || Defaults.dateFormat);
 }
 
 //  ── announcing our logins ────────────────────────────────────────────────
@@ -749,7 +790,7 @@ exports.getModule = class InterBbsLastCallersModule extends MenuModule {
                         ' ' +
                         this._field(c.location, 19, '|07') +
                         ' ' +
-                        this._field(c.call_date, 9, '|03')
+                        this._field(callDate(c.call_date, c.at_ms, this.cfg.dateFormat), 9, '|03')
                 );
             }
         });
@@ -868,3 +909,4 @@ exports.getModule = class InterBbsLastCallersModule extends MenuModule {
         }
     }
 };
+exports._callDate = callDate;
