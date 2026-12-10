@@ -1,0 +1,10 @@
+# NetHack options for the board's doors (run-door passes them in NETHACKOPTIONS).
+# IBM graphics: CP437 characters, which is how the door decodes them (encoding: cp437).
+OPTIONS=symset:IBMGraphics_2
+OPTIONS=color,showexp,time,hilite_pet,hilite_pile,lit_corridor
+OPTIONS=!autopickup,pickup_types:$?!/="+
+OPTIONS=checkpoint,!mail,!legacy
+# number_pad:1 moves with the digits of the numeric keypad (Num Lock on);
+# the letter keys h j k l y u b n then do other things (h is help).
+OPTIONS=menustyle:full,number_pad:1
+OPTIONS=suppress_alert:3.4.3

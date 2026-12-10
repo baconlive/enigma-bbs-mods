@@ -1,0 +1,4 @@
+# Dungeon Crawl Stone Soup options for the board's doors (run-door, -rc).
+# ASCII only: the door decodes CP437, and ASCII fits in it.
+char_set = ascii
+use_fake_player_cursor = true

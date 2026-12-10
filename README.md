@@ -15,6 +15,10 @@ with the rest of the network.
 | [gg_threatsentry](mods/gg_threatsentry) | **ThreatSentry**: where the caller comes from, threat flags, and a "press ESC twice" bot check | ja_bot_barbeque by robbiew, ThreatSentry by StackFault |
 | [gg_nodelist](mods/gg_nodelist) | **nodelists** for the board: finds the newest nodelist and pointlist of each network in the file areas, compiles them, and answers address and name lookups for other mods | written for ENiGMA½ |
 | [gg_invisible](mods/gg_invisible) | **invisible login**, asked to the sysop at login as Mystic does: hidden from who's online and last callers, and not announced by gg_ilc | Mystic's invisible login |
+| [gg_atlas](mods/gg_atlas) | **FidoNet Atlas**: a nodelist explorer for the callers — networks, search, browse, node pages with the flags in words, a world map of the nodes, and calling a listed BBS | written for ENiGMA½, on top of gg_nodelist |
+| [gg_echotime](mods/gg_echotime) | **Echo Time Machine**: "on this day" in the echo areas, year by year, with the talk of the day and a reader | written for ENiGMA½ |
+| [gg_beacons](mods/gg_beacons) | **Beacons**, a logic puzzle door (one beacon per region, row and column), with a Beacon of the day and its best times | written for ENiGMA½ |
+| [gg_games](mods/gg_games) | a **games list**: a grouped lightbar of the board's games, with a few lines about each | written for ENiGMA½ |
 
 <p align="center">
   <img src="assets/doubleup.png" alt="Double-Up!" width="400"/>
@@ -49,6 +53,13 @@ sending: the message leaves when ENiGMA's FTN exporter runs.
 The Mystic originals deleted the messages they had read; these mods do not,
 unless `deleteProcessed: true` is set — and even then only messages that came
 from the network, never your own announcements still waiting to go out.
+
+## Native door games
+
+[`door-games/`](door-games) builds, on top of your ENiGMA½ Docker image,
+NetHack, Dungeon Crawl Stone Soup and frotz (interactive fiction) as
+`abracadabra` doors, started through a wrapper that drops root before the game
+runs. [gg_games](mods/gg_games) lists them.
 
 ## Coming from Mystic
 

@@ -825,6 +825,8 @@ exports.searchNodes = searchNodes;
 exports.getNodelistSources = getNodelistSources;
 exports.getNetworkName = getNetworkName;
 exports.getInternetInfo = getInternetInfo;
+//  the compiled database, for other mods that read it (gg_atlas): read only
+exports.getDatabase = getDb;
 
 //  for tests
 exports._parseList = parseList;

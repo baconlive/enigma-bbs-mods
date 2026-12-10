@@ -146,6 +146,7 @@ cnet nodelist: day 338/2026 from cnt_nodeinf/CNTPK338.ZIP (CNET.338), 67 entries
 | `getNetworkName(network)` | the configured `name` of a network |
 | `getNodelistSources()` | what was compiled: network, list, area, file, member, year, day, title, entries |
 | `compileNodelists({ force, progress }, cb)` | compiles; `cb(err, lines)` |
+| `getDatabase()` | the compiled database itself (better-sqlite3), for mods that need queries of their own, such as [gg_atlas](../gg_atlas); read only |
 
 The database is `db/mods/cloud.gglab.enigma-bbs-nodelist.sqlite3`. Delete it
 to start over: the next compile rebuilds it.
