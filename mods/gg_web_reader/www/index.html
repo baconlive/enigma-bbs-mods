@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{boardName} - Messages</title>
+<link rel="stylesheet" href="reader.css">
+</head>
+<body class="view-areas">
+
+<header id="topbar">
+  <div class="brand">{boardName} <span class="sub">message reader</span></div>
+  <div id="who" hidden>
+    <span id="user-name"></span>
+    <button type="button" id="logoff" class="btn">Log off</button>
+  </div>
+</header>
+
+<main id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <h1>Log in</h1>
+    <p class="note">Use your BBS user name and password.</p>
+    <div id="step-password">
+      <label>User name
+        <input id="username" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label>Password
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+    </div>
+    <div id="step-code" hidden>
+      <label>Authentication code
+        <input id="otp" name="otp" type="text" autocomplete="one-time-code" maxlength="32" autocapitalize="none" spellcheck="false">
+      </label>
+      <p class="note">Two-factor authentication is on for this account: enter the code from your authenticator app, or one of your backup codes. <a href="#" id="cancel-code">Start over</a></p>
+    </div>
+    <button type="submit" class="btn primary" id="login-button">Log in</button>
+    <p id="login-error" class="error" role="alert"></p>
+  </form>
+</main>
+
+<main id="reader" hidden>
+  <nav id="areas" aria-label="Message areas">
+    <div class="bar">
+      <span class="title">Areas</span>
+      <label class="check"><input type="checkbox" id="new-only"> new only</label>
+      <button type="button" class="btn" id="refresh" title="Check for new messages">&#8635;</button>
+    </div>
+    <form id="search" class="search" role="search" autocomplete="off">
+      <input id="search-text" type="search" maxlength="200" placeholder="Search messages" aria-label="Search messages" spellcheck="false">
+      <div class="search-row">
+        <select id="search-scope" aria-label="Where to search"><option value="all">All networks</option></select>
+        <label class="check" title="Look in subjects only"><input type="checkbox" id="search-subjects"> subjects</label>
+        <button type="submit" class="btn" title="Words must all appear. &quot;exact phrase&quot;, word* (prefix), subject:word, from:name">Go</button>
+      </div>
+    </form>
+    <div id="area-list" class="scroll"></div>
+  </nav>
+
+  <section id="messages" aria-label="Messages">
+    <div class="bar">
+      <button type="button" class="btn back" id="back-to-areas">&larr; Areas</button>
+      <span class="title" id="area-title">&nbsp;</span>
+      <span class="actions">
+        <button type="button" class="btn" id="view-new" aria-pressed="false">New</button>
+        <button type="button" class="btn" id="view-all" aria-pressed="false">All</button>
+        <button type="button" class="btn" id="view-threads" aria-pressed="false" title="Conversations, by latest activity">Threads</button>
+        <button type="button" class="btn" id="by-date" aria-pressed="false" hidden title="Sort by date instead of arrival (New: the pointer moves when a group is done)">By date</button>
+        <button type="button" class="btn" id="mark-read" title="Mark the whole area as read">Mark read</button>
+        <button type="button" class="btn" id="post" hidden title="Write a new message in this area">Post</button>
+      </span>
+    </div>
+    <div id="message-list" class="scroll"></div>
+  </section>
+
+  <article id="message" aria-label="Message">
+    <div class="bar">
+      <button type="button" class="btn back" id="back-to-list">&larr; List</button>
+      <span class="title" id="message-title">&nbsp;</span>
+      <span class="actions">
+        <button type="button" class="btn" id="reply" hidden title="Reply to this message (R)">Reply</button>
+        <button type="button" class="btn" id="ansi-toggle" hidden title="Switch between the ANSI drawing and plain text">Text</button>
+        <button type="button" class="btn" id="prev" title="Previous in the list (K)">&uarr;</button>
+        <button type="button" class="btn" id="next" title="Next in the list (J)">&darr;</button>
+      </span>
+    </div>
+    <div id="message-body" class="scroll"></div>
+  </article>
+</main>
+
+<div id="notice" role="status" hidden></div>
+
+<script src="ansi.js"></script>
+<script src="reader.js"></script>
+</body>
+</html>

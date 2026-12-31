@@ -19,6 +19,7 @@ with the rest of the network.
 | [gg_echotime](mods/gg_echotime) | **Echo Time Machine**: "on this day" in the echo areas, year by year, with the talk of the day and a reader | written for ENiGMA½ |
 | [gg_beacons](mods/gg_beacons) | **Beacons**, a logic puzzle door (one beacon per region, row and column), with a Beacon of the day and its best times | written for ENiGMA½ |
 | [gg_games](mods/gg_games) | a **games list**: a grouped lightbar of the board's games, with a few lines about each | written for ENiGMA½ |
+| [gg_web_reader](mods/gg_web_reader) | a **web message reader**: a page on ENiGMA's own web server to read, search and write messages from a browser, with the BBS read pointers, threads and ANSI | written for ENiGMA½ |
 
 <p align="center">
   <img src="assets/doubleup.png" alt="Double-Up!" width="400"/>
@@ -37,6 +38,9 @@ create their own SQLite database under `db/mods/`.
 2. Add a menu that runs it (`module: @userModule:gg_doubleup`) — every mod's
    README has an example — and a way to reach that menu.
 3. Restart ENiGMA½: menus and modules are read at startup.
+
+[gg_web_reader](mods/gg_web_reader) is not a menu: it is a page on the web
+server, and needs only the first and the last step.
 
 ## The InterBBS mods and the data echo
 
